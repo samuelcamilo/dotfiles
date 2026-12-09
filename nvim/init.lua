@@ -1,5 +1,5 @@
-require 'core.options'  -- Load general options
-require 'core.keymaps'  -- Load general keymaps
+require 'core.options' -- Load general options
+require 'core.keymaps' -- Load general keymaps
 require 'core.autocmds' -- Load autocmds
 
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -25,7 +25,7 @@ require('lazy').setup({
   require 'plugins.autocompletion',
   require 'plugins.none-ls',
   require 'plugins.lualine',
-  require 'plugins.copilot',
+  -- require 'plugins.copilot',
   require 'plugins.noice',
   require 'plugins.alpha',
   --require 'plugins.indent-blankline',
