@@ -43,11 +43,20 @@ return {
             ['q'] = actions.close,
           },
         },
+        -- Lua patterns: '%.' is a literal dot ('.git' would also hide '.github/')
+        file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' },
       },
       pickers = {
         find_files = {
-          file_ignore_patterns = { 'node_modules', '.git', '.venv' },
           hidden = true,
+        },
+        live_grep = {
+          additional_args = function(_)
+            return { '--hidden' }
+          end,
+        },
+        git_files = {
+          previewer = false,
         },
         buffers = {
           initial_mode = 'normal',
@@ -60,24 +69,10 @@ return {
           },
         },
       },
-      live_grep = {
-        file_ignore_patterns = { 'node_modules', '.git', '.venv' },
-        additional_args = function(_)
-          return { '--hidden' }
-        end,
-      },
-      path_display = {
-        filename_first = {
-          reverse_directories = true,
-        },
-      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),
         },
-      },
-      git_files = {
-        previewer = false,
       },
     }
 

@@ -1,6 +1,6 @@
 -- Prevent LSP from overwriting treesitter color settings
 -- https://github.com/NvChad/NvChad/issues/1907
-vim.highlight.priorities.semantic_tokens = 95 -- Or any number lower than 100, treesitter's priority level
+vim.hl.priorities.semantic_tokens = 95 -- Or any number lower than 100, treesitter's priority level
 
 -- Appearance of diagnostics
 vim.diagnostic.config {
@@ -15,20 +15,35 @@ vim.diagnostic.config {
   underline = false,
   update_in_insert = true,
   float = {
-    source = 'always', -- Or "if_many"
+    source = true, -- Or "if_many"
   },
-  -- Make diagnostic background transparent
-  on_ready = function()
-    vim.cmd 'highlight DiagnosticVirtualText guibg=NONE'
-  end,
 }
 
 -- Highlight on yank
 local highlight_group = vim.api.nvim_create_augroup('YankHighlight', { clear = true })
 vim.api.nvim_create_autocmd('TextYankPost', {
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.on_yank()
   end,
   group = highlight_group,
   pattern = '*',
+})
+
+-- Reload buffers changed on disk (e.g. by Claude Code in another tmux pane).
+-- 'autoread' only acts when Neovim checks timestamps; FocusGained needs
+-- `focus-events on` in tmux.
+local reload_group = vim.api.nvim_create_augroup('AutoReload', { clear = true })
+vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
+  group = reload_group,
+  callback = function()
+    if vim.fn.mode() ~= 'c' and vim.fn.getcmdwintype() == '' then
+      vim.cmd 'checktime'
+    end
+  end,
+})
+vim.api.nvim_create_autocmd('FileChangedShellPost', {
+  group = reload_group,
+  callback = function(event)
+    vim.notify('Reloaded from disk: ' .. vim.fn.fnamemodify(event.file, ':~:.'), vim.log.levels.INFO)
+  end,
 })
