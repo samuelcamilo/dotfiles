@@ -14,7 +14,7 @@ return {
     -- NOTE: `opts = {}` is the same as calling `require('fidget').setup({})`
     {
       'j-hui/fidget.nvim',
-      tag = 'v1.4.0',
+      version = '*', -- latest release tag
       opts = {
         progress = {
           display = {
@@ -39,7 +39,7 @@ return {
       -- It sets the mode, buffer and description for us each time.
       callback = function(event)
         local map = function(keys, func, desc)
-          vim.keymap.set('n', keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+          vim.keymap.set('n', keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
         end
 
         -- Jump to the definition of the word under your cursor.
@@ -89,35 +89,34 @@ return {
           print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
         end, '[W]orkspace [L]ist Folders')
 
-        if vim.bo[event.buf].filetype == 'go' then
-          -- Auto-organizar imports e formatar ao salvar
-          vim.api.nvim_create_autocmd('BufWritePre', {
-            buffer = event.buf,
-            group = vim.api.nvim_create_augroup('go-imports-' .. event.buf, { clear = true }),
-            desc = 'Auto-import and format Go files',
-            callback = function()
-              local params = vim.lsp.util.make_range_params()
-              params.context = { only = { 'source.organizeImports' } }
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
 
-              local result = vim.lsp.buf_request_sync(event.buf, 'textDocument/codeAction', params, 3000)
-              for _, res in pairs(result or {}) do
-                for _, r in pairs(res.result or {}) do
-                  if r.edit then
-                    vim.lsp.util.apply_workspace_edit(r.edit, 'utf-8')
-                  elseif r.command then
-                    vim.lsp.buf.execute_command(r.command)
-                  end
+        if client and client.name == 'gopls' then
+          -- Organize imports and format on save. gopls is the only Go formatter
+          -- (gofumpt = true below), so each save formats once.
+          vim.api.nvim_create_autocmd('BufWritePre', {
+            buf = event.buf,
+            group = vim.api.nvim_create_augroup('go-imports-' .. event.buf, { clear = true }),
+            desc = 'Organize imports and format Go files',
+            callback = function()
+              local params = vim.lsp.util.make_range_params(0, client.offset_encoding)
+              params.context = { only = { 'source.organizeImports' }, diagnostics = {} }
+
+              local response = client:request_sync('textDocument/codeAction', params, 3000, event.buf)
+              for _, action in ipairs(response and response.result or {}) do
+                if action.edit then
+                  vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+                elseif action.command then
+                  client:exec_cmd(action.command, { bufnr = event.buf })
                 end
               end
 
-              vim.lsp.buf.format { timeout_ms = 3000 }
+              vim.lsp.buf.format { bufnr = event.buf, id = client.id, timeout_ms = 3000 }
             end,
           })
 
           map('<leader>go', function()
-            local params = vim.lsp.util.make_range_params()
-            params.context = { only = { 'source.organizeImports' } }
-            vim.lsp.buf.code_action(params)
+            vim.lsp.buf.code_action { context = { only = { 'source.organizeImports' }, diagnostics = {} }, apply = true }
           end, '[Go] [O]rganize Imports')
         end
         -- ================================================
@@ -127,15 +126,14 @@ return {
         --    See `:help CursorHold` for information about when this is executed
         --
         -- When you move your cursor, the highlights will be cleared (the second autocommand).
-        local client = vim.lsp.get_client_by_id(event.data.client_id)
         if client and client.server_capabilities.documentHighlightProvider then
           vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             callback = vim.lsp.buf.document_highlight,
           })
 
           vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             callback = vim.lsp.buf.clear_references,
           })
         end
@@ -223,18 +221,14 @@ return {
 
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
-    require('mason-lspconfig').setup {
-      handlers = {
-        function(server_name)
-          local server = servers[server_name] or {}
+    -- Neovim 0.11+ native config: merged over nvim-lspconfig's defaults (lsp/<name>.lua).
+    -- mason-lspconfig v2 no longer has `handlers`; it calls vim.lsp.enable() for every
+    -- server installed by Mason (automatic_enable), which picks these settings up.
+    vim.lsp.config('*', { capabilities = capabilities })
+    for server_name, server in pairs(servers) do
+      vim.lsp.config(server_name, server)
+    end
 
-          -- This handles overriding only values explicitly passed
-          -- by the server configuration above. Useful when disabling
-          -- certain features of an LSP (for example, turning off formatting for tsserver)
-          server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-          require('lspconfig')[server_name].setup(server)
-        end,
-      },
-    }
+    require('mason-lspconfig').setup()
   end,
 }

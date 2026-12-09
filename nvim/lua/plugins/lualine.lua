@@ -49,7 +49,7 @@ return {
         icons_enabled = true,
 
         -- Set theme based on environment variable
-        theme = 'catppuccin',
+        theme = 'catppuccin-nvim', -- follows the active flavour (catppuccin renamed it from 'catppuccin')
 
         -- Some useful glyphs:
         -- https://www.nerdfonts.com/cheat-sheet

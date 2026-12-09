@@ -4,7 +4,7 @@
 
 return {
   'nvim-telescope/telescope.nvim',
-  branch = '0.1.x',
+  version = '*', -- latest release tag (0.1.x stopped in 2024)
   dependencies = {
     'nvim-lua/plenary.nvim',
     -- Fuzzy Finder Algorithm which requires local dependencies to be built.
@@ -43,11 +43,25 @@ return {
             ['q'] = actions.close,
           },
         },
+        -- Lua patterns: '%.' is a literal dot ('.git' would also hide '.github/')
+        file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' },
+        path_display = {
+          filename_first = {
+            reverse_directories = true,
+          },
+        },
       },
       pickers = {
         find_files = {
-          file_ignore_patterns = { 'node_modules', '.git', '.venv' },
           hidden = true,
+        },
+        live_grep = {
+          additional_args = function(_)
+            return { '--hidden' }
+          end,
+        },
+        git_files = {
+          previewer = false,
         },
         buffers = {
           initial_mode = 'normal',
@@ -60,24 +74,10 @@ return {
           },
         },
       },
-      live_grep = {
-        file_ignore_patterns = { 'node_modules', '.git', '.venv' },
-        additional_args = function(_)
-          return { '--hidden' }
-        end,
-      },
-      path_display = {
-        filename_first = {
-          reverse_directories = true,
-        },
-      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),
         },
-      },
-      git_files = {
-        previewer = false,
       },
     }
 

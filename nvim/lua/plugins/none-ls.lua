@@ -17,8 +17,6 @@ return {
     require('mason-null-ls').setup {
       ensure_installed = {
         'stylua',
-        'gofumpt',
-        'goimports',
         'checkmake',
         'terraform',
       },
@@ -26,10 +24,9 @@ return {
       automatic_installation = false,
     }
 
+    -- Go is formatted by gopls (gofumpt + organize imports), see lsp.lua.
     local sources = {
       formatting.stylua,
-      formatting.gofumpt,
-      formatting.goimports,
       diagnostics.checkmake.with {
         extra_args = { '--ignore', 'minphony' },
       },
@@ -41,13 +38,20 @@ return {
     null_ls.setup {
       sources = sources,
       on_attach = function(client, bufnr)
-        if client.supports_method 'textDocument/formatting' then
-          vim.api.nvim_clear_autocmds { group = augroup, buffer = bufnr }
+        if client:supports_method 'textDocument/formatting' then
+          vim.api.nvim_clear_autocmds { group = augroup, buf = bufnr }
           vim.api.nvim_create_autocmd('BufWritePre', {
             group = augroup,
-            buffer = bufnr,
+            buf = bufnr,
             callback = function()
-              vim.lsp.buf.format { async = false }
+              -- Only none-ls formats here, so the language server doesn't format the same file again.
+              vim.lsp.buf.format {
+                bufnr = bufnr,
+                async = false,
+                filter = function(c)
+                  return c.name == 'null-ls'
+                end,
+              }
             end,
           })
         end

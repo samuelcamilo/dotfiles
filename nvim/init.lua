@@ -1,9 +1,9 @@
-require 'core.options'  -- Load general options
-require 'core.keymaps'  -- Load general keymaps
+require 'core.options' -- Load general options
+require 'core.keymaps' -- Load general keymaps
 require 'core.autocmds' -- Load autocmds
 
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system {
     'git',
     'clone',
@@ -25,7 +25,7 @@ require('lazy').setup({
   require 'plugins.autocompletion',
   require 'plugins.none-ls',
   require 'plugins.lualine',
-  require 'plugins.copilot',
+  -- require 'plugins.copilot',
   require 'plugins.noice',
   require 'plugins.alpha',
   --require 'plugins.indent-blankline',
@@ -37,7 +37,8 @@ require('lazy').setup({
   --require 'plugins.avante',
   --require 'plugins.chatgpt',
   --require 'plugins.aerial',
-  --require 'plugins.vim-tmux-navigator',
+  require 'plugins.vim-tmux-navigator',
+  require 'plugins.claudecode',
 }, {
   ui = {
     -- If you have a Nerd Font, set icons to an empty table which will use the
