@@ -39,10 +39,10 @@ return {
       sources = sources,
       on_attach = function(client, bufnr)
         if client:supports_method 'textDocument/formatting' then
-          vim.api.nvim_clear_autocmds { group = augroup, buffer = bufnr }
+          vim.api.nvim_clear_autocmds { group = augroup, buf = bufnr }
           vim.api.nvim_create_autocmd('BufWritePre', {
             group = augroup,
-            buffer = bufnr,
+            buf = bufnr,
             callback = function()
               -- Only none-ls formats here, so the language server doesn't format the same file again.
               vim.lsp.buf.format {

@@ -17,6 +17,14 @@ vim.diagnostic.config {
   float = {
     source = true, -- Or "if_many"
   },
+  -- Built-in [d / ]d: show the diagnostic jumped to in a float
+  jump = {
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then
+        vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false }
+      end
+    end,
+  },
 }
 
 -- Highlight on yank

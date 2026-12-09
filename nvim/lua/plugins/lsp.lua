@@ -14,7 +14,7 @@ return {
     -- NOTE: `opts = {}` is the same as calling `require('fidget').setup({})`
     {
       'j-hui/fidget.nvim',
-      tag = 'v1.4.0',
+      version = '*', -- latest release tag
       opts = {
         progress = {
           display = {
@@ -39,7 +39,7 @@ return {
       -- It sets the mode, buffer and description for us each time.
       callback = function(event)
         local map = function(keys, func, desc)
-          vim.keymap.set('n', keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+          vim.keymap.set('n', keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
         end
 
         -- Jump to the definition of the word under your cursor.
@@ -95,7 +95,7 @@ return {
           -- Organize imports and format on save. gopls is the only Go formatter
           -- (gofumpt = true below), so each save formats once.
           vim.api.nvim_create_autocmd('BufWritePre', {
-            buffer = event.buf,
+            buf = event.buf,
             group = vim.api.nvim_create_augroup('go-imports-' .. event.buf, { clear = true }),
             desc = 'Organize imports and format Go files',
             callback = function()
@@ -128,12 +128,12 @@ return {
         -- When you move your cursor, the highlights will be cleared (the second autocommand).
         if client and client.server_capabilities.documentHighlightProvider then
           vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             callback = vim.lsp.buf.document_highlight,
           })
 
           vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             callback = vim.lsp.buf.clear_references,
           })
         end
