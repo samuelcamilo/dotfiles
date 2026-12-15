@@ -39,6 +39,7 @@ require('lazy').setup({
   --require 'plugins.aerial',
   require 'plugins.vim-tmux-navigator',
   require 'plugins.claudecode',
+  require 'plugins.render-markdown',
 }, {
   ui = {
     -- If you have a Nerd Font, set icons to an empty table which will use the
